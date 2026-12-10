@@ -1,0 +1,9 @@
+metrics:
+  revenue_ngn:
+    definition: sum(amount_ngn * 0.015) where status = success
+  churn_rate:
+    definition: (prev_users - current_users) / prev_users * 100
+  arpu_ngn:
+    definition: total_revenue / active_users
+  activation_rate:
+    definition: users with >=1 transaction in first 7 days / total signups
