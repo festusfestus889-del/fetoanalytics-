@@ -2,9 +2,9 @@ import streamlit as st
 import pandas as pd
 import os
 
-st.set_page_config(page_title="Festus Data Platform", layout="wide", page_icon="📊")
-st.sidebar.title("Festus Data Platform")
-st.sidebar.caption("Built by Oge Glory Festus")
+st.set_page_config(page_title="FetoAnalytics", layout="wide", page_icon="📊")
+st.sidebar.title("FetoAnalytics")
+st.sidebar.caption("Built by OGE FESTUS FESTUS")
 page = st.sidebar.selectbox("Go to:", ["🏠 Dashboard","🧹 1. Data Cleaning Lab","⭐ 2. Star Schema","📏 3. Metrics Definitions","💡 4. Insights & Storytelling","🔁 5. Pipeline Health","⚡ 6. Big Data Performance","✅ 7. Data Quality Tests","🧪 8. A/B Testing Lab","📝 9. Stakeholder Request","🔒 10. Security & Cost"])
 
 def load_warehouse():
@@ -15,7 +15,7 @@ def load_warehouse():
     return None
 
 if page == "🏠 Dashboard":
-    st.title("📊 Festus Data Platform - Dashboard")
+    st.title("📊 FetoAnalytics - Dashboard")
     st.caption("Daily Fintech KPIs | Auto-refresh 6am WAT")
     df = load_warehouse()
     if df is None:
