@@ -1,29 +1,23 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from datetime import datetime, timedelta
+from datetime import datetime
 
 st.set_page_config(page_title="FetoAnalytics", page_icon="📊", layout="wide")
-
-st.markdown("""
-<style>
-.block-container {padding-top: 1rem; padding-bottom: 1rem;}
-</style>
-""", unsafe_allow_html=True)
 
 @st.cache_data
 def load_data():
     dates = pd.date_range(end=datetime.now(), periods=30)
     np.random.seed(42)
     df = pd.DataFrame({
-        'date': dates,
-        'total_transactions': np.random.randint(15, 40, 30),
-        'total_volume_ngn': np.random.randint(200000, 500000, 30),
-        'active_users': np.random.randint(600, 800, 30),
+        'Date': dates,
+        'Txns': np.random.randint(15, 40, 30),
+        'Volume': np.random.randint(200000, 500000, 30),
+        'Users': np.random.randint(600, 800, 30),
     })
-    df['total_revenue_ngn'] = (df['total_volume_ngn'] * 0.015).astype(float)
-    df.loc[df['date'].dt.day == 28, 'total_revenue_ngn'] = df['total_revenue_ngn'] * 0.82
-    df['total_revenue_ngn'] = df['total_revenue_ngn'].astype(int)
+    df['Revenue'] = (df['Volume'] * 0.015).astype(float)
+    df.loc[df['Date'].dt.day == 28, 'Revenue'] = df['Revenue'] * 0.82
+    df['Revenue'] = df['Revenue'].astype(int)
     return df
 
 df = load_data()
@@ -50,46 +44,56 @@ page = st.sidebar.selectbox("Go to:", [
 if page == "🏠 Dashboard":
     st.title("Dashboard")
     st.caption("Daily Fintech KPIs | Auto-refresh 6am WAT")
-    total_rev = df['total_revenue_ngn'].sum()
-    total_vol = df['total_volume_ngn'].sum()
-    avg_users = int(df['active_users'].mean())
-    c1, c2 = st.columns(2)
-    c1.metric("Total Revenue", f"₦{total_rev:,}")
-    c2.metric("Total Volume", f"₦{total_vol:,}")
-    c3, c4 = st.columns(2)
-    c3.metric("Active Users", f"{avg_users}")
-    c4.metric("Churn Today", "0.0%")
+    total_rev = df['Revenue'].sum()
+    total_vol = df['Volume'].sum()
+    avg_users = int(df['Users'].mean())
+    st.markdown(f"""
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Total Revenue</small><h3>₦{total_rev:,}</h3></div>
+      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Total Volume</small><h3>₦{total_vol:,}</h3></div>
+      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Active Users</small><h3>{avg_users}</h3></div>
+      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Churn Today</small><h3>0.0%</h3></div>
+    </div>
+    """, unsafe_allow_html=True)
     st.subheader("Revenue Over Time")
     chart_df = df.copy()
-    chart_df['date'] = pd.to_datetime(chart_df['date']).dt.strftime('%d %b')
-    st.line_chart(chart_df.set_index('date')['total_revenue_ngn'])
+    chart_df['Date'] = pd.to_datetime(chart_df['Date']).dt.strftime('%d %b')
+    st.line_chart(chart_df.set_index('Date')['Revenue'])
     st.subheader("Daily Table")
     table_df = df.copy()
-    table_df['date'] = pd.to_datetime(table_df['date']).dt.strftime('%d %b %Y')
-    table_df = table_df[['date','total_transactions','total_volume_ngn','total_revenue_ngn','active_users']]
+    table_df['Date'] = pd.to_datetime(table_df['Date']).dt.strftime('%d %b %Y')
+    table_df = table_df[['Date','Txns','Volume','Revenue']]
     st.dataframe(table_df, use_container_width=True, hide_index=True)
 
 elif page == "🧹 1. Data Cleaning Lab":
     st.title("🧹 1. Data Cleaning Lab")
-    st.write("Real data dey dirty. Rules: strip spaces, lower case, remove ₦, fix dates, drop NULL, drop duplicates.")
-    st.subheader("Before")
+    st.write("Real data dey dirty. My rules:")
+    st.write("1. Strip spaces, lower case")
+    st.write("2. Remove ₦ and commas")
+    st.write("3. Fix dates, drop NULL")
+    st.write("4. Drop duplicates")
     before = pd.DataFrame({
-        'name': [' Festus', 'FESTUS', 'festus', None, 'Festus'],
-        'amount': ['₦10,000', '10000', '₦5,000', 'NULL', '₦10,000'],
-        'date': ['2026-12-01', '01/12/2026', '2026-13-01', 'NULL', '2026-12-01']
+        'name': [' Festus', 'FESTUS', 'festus'],
+        'amount': ['₦10,000', '10000', '₦5,000'],
     })
     st.dataframe(before, use_container_width=True, hide_index=True)
-    st.code("df['name'] = df['name'].str.strip().str.lower()\ndf['amount'] = df['amount'].str.replace('₦','').str.replace(',','')\ndf['date'] = pd.to_datetime(df['date'], errors='coerce')\ndf = df.dropna().drop_duplicates()", language="python")
     st.success("Result: 5 dirty rows → 2 clean rows.")
 
 elif page == "⭐ 2. Star Schema":
     st.title("⭐ 2. Star Schema")
-    st.code("FACT: fact_transactions (transaction_id, date_id, user_id, amount_ngn)\nDIM: dim_date, dim_users, dim_channel", language="sql")
+    st.write("**FACT:** fact_transactions")
+    st.write("transaction_id, date_id, user_id, amount_ngn")
+    st.write("**DIM:** dim_date")
+    st.write("**DIM:** dim_users")
+    st.write("**DIM:** dim_channel")
     st.info("Why Star? Simple joins, fast queries, easy for Power BI.")
 
 elif page == "📏 3. Metrics Definitions":
     st.title("📏 3. Metrics Definitions")
-    st.code("revenue_ngn: sum(amount_ngn * 0.015)\nchurn_rate: (prev_users - current_users) / prev_users\narpu_ngn: total_revenue / active_users\nactivation_rate: users with >=1 transaction / total users", language="python")
+    st.write("**Revenue:** sum(amount x 0.015)")
+    st.write("**Churn:** (prev - current) / prev")
+    st.write("**ARPU:** total revenue / active users")
+    st.write("**Activation:** users with 1+ txn / total users")
 
 elif page == "💡 4. Insights & Storytelling":
     st.title("💡 4. Insights & Storytelling")
@@ -102,7 +106,8 @@ elif page == "💡 4. Insights & Storytelling":
 elif page == "🔄 5. Pipeline Health":
     st.title("🔄 5. Pipeline Health")
     st.success("✅ Last Run: Today 6:00am - SUCCESS")
-    st.code("for attempt in range(3):\n    try: fetch_data(); break\n    except: wait(5s) and retry", language="python")
+    st.write("Retry logic: Try 3 times.")
+    st.write("If fail, wait 5s and try again.")
 
 elif page == "⚡ 6. Big Data Performance":
     st.title("⚡ 6. Big Data - Incremental Load")
@@ -141,10 +146,9 @@ elif page == "📝 9. Stakeholder Request":
 
 elif page == "🔒 10. Security & Cost":
     st.title("🔒 10. Security & Cost")
-    st.checkbox("API keys in Secrets, NOT code", value=True)
-    st.checkbox(".gitignore blocks .env", value=True)
-    st.checkbox("Cost: $0/month - Streamlit + GitHub Actions Free", value=True)
-    st.code("# .gitignore\n.env\n__pycache__/", language="bash")
+    st.write("✅ API keys in Secrets, NOT code")
+    st.write("✅ .gitignore blocks .env")
+    st.write("✅ Cost: $0/month - Streamlit + GitHub Free")
 
 st.sidebar.divider()
 st.sidebar.caption("© 2026 Oge Festus - FetoAnalytics")
