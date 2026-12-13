@@ -18,6 +18,7 @@ def load_data():
     df['Revenue'] = (df['Volume'] * 0.015).astype(float)
     df.loc[df['Date'].dt.day == 28, 'Revenue'] = df['Revenue'] * 0.82
     df['Revenue'] = df['Revenue'].astype(int)
+    df = df.sort_values('Date')
     return df
 
 df = load_data()
@@ -47,18 +48,23 @@ if page == "🏠 Dashboard":
     total_rev = df['Revenue'].sum()
     total_vol = df['Volume'].sum()
     avg_users = int(df['Users'].mean())
+
+    # FIX V3: White text + short numbers, no break
     st.markdown(f"""
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Total Revenue</small><h3>₦{total_rev:,}</h3></div>
-      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Total Volume</small><h3>₦{total_vol:,}</h3></div>
-      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Active Users</small><h3>{avg_users}</h3></div>
-      <div style="background:#1E1E1E; padding:15px; border-radius:12px;"><small>Churn Today</small><h3>0.0%</h3></div>
+      <div style="background:#111827; padding:15px; border-radius:12px;"><div style="color:#9CA3AF; font-size:13px;">Total Revenue</div><div style="color:white; font-size:22px; font-weight:700;">₦{total_rev/1000:.0f}k</div></div>
+      <div style="background:#111827; padding:15px; border-radius:12px;"><div style="color:#9CA3AF; font-size:13px;">Total Volume</div><div style="color:white; font-size:22px; font-weight:700;">₦{total_vol/1000000:.1f}M</div></div>
+      <div style="background:#111827; padding:15px; border-radius:12px;"><div style="color:#9CA3AF; font-size:13px;">Active Users</div><div style="color:white; font-size:22px; font-weight:700;">{avg_users}</div></div>
+      <div style="background:#111827; padding:15px; border-radius:12px;"><div style="color:#9CA3AF; font-size:13px;">Churn Today</div><div style="color:white; font-size:22px; font-weight:700;">0.0%</div></div>
     </div>
     """, unsafe_allow_html=True)
+
     st.subheader("Revenue Over Time")
     chart_df = df.copy()
-    chart_df['Date'] = pd.to_datetime(chart_df['Date']).dt.strftime('%d %b')
-    st.line_chart(chart_df.set_index('Date')['Revenue'])
+    chart_df = chart_df.sort_values('Date')
+    chart_df['Label'] = pd.to_datetime(chart_df['Date']).dt.strftime('%d %b')
+    st.line_chart(chart_df.set_index('Label')['Revenue'])
+
     st.subheader("Daily Table")
     table_df = df.copy()
     table_df['Date'] = pd.to_datetime(table_df['Date']).dt.strftime('%d %b %Y')
