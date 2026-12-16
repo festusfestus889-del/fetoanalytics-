@@ -70,7 +70,7 @@ if page == "🏠 Dashboard":
     success_rate = (len(success_df) / len(filtered) * 100) if len(filtered) > 0 else 0
     active_users = filtered['user_id'].nunique()
 
-    # --- BLACK CARDS 2x2 LIKE YOUR OLD FINE DESIGN ---
+    # --- BLACK CARDS 2x2 ---
     r1c1, r1c2 = st.columns(2)
     with r1c1:
         st.markdown(kpi_card("Total Revenue", f"₦{total_rev:,.0f}", f"Filtered • {len(filtered):,} transactions"), unsafe_allow_html=True)
@@ -116,32 +116,25 @@ if page == "🏠 Dashboard":
     st.dataframe(filtered.sort_values('date', ascending=False).head(20), use_container_width=True)
 
 elif page == "🎬 Demo for Clients":
-    st.header("🎬 Demo for Clients - 60 Second Story")
-    st.write("Use this page when you dey demo for CEO / Client. No need to dey click filter manually.")
-    st.info("'Good morning Sir. This na your fintech data. Yesterday you make ₦165,090. But if we look well, money dey leak for USSD. Make I show you in 10 seconds.'")
+    st.header("🎬 FetoAnalytics - Live Demo")
+    st.write("See how FetoAnalytics helps your business find lost revenue in 60 seconds.")
+    st.info("Yesterday, this business made ₦165,090. But money was leaking in one channel. Let's find it.")
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("🔴 1. Show USSD Problem"):
-            st.error("USSD Only: Success Rate 71.6% - Worst Channel. Lost ₦61,508")
-            st.write("Tell client: 'Na here money dey leak. USSD dey fail pass.'")
+        if st.button("🔴 1. View USSD Performance"):
+            st.error("USSD: Success Rate 71.6% - Needs Attention. Estimated Lost Revenue: ₦61,508")
     with col2:
-        if st.button("🟢 2. Show Best Channel"):
-            st.success("Mobile App: Success Rate 74%+ - Best Channel. Customers dey happy here.")
-            st.write("Tell client: 'If all channels be like Mobile App, you for make extra ₦20k daily.'")
+        if st.button("🟢 2. View Best Channel"):
+            st.success("Mobile App: Success Rate 74%+ - Top Performing Channel.")
     with col3:
-        if st.button("🔵 3. Show All Channels"):
-            st.success("All Channels: Revenue ₦165,090 | Success 73.4% | Users 970")
-            st.write("Tell client: 'Now make we fix USSD to reach Mobile App level.'")
+        if st.button("🔵 3. View Overall Performance"):
+            st.success("Overall: Revenue ₦165,090 | Success Rate 73.4% | Active Users 970")
     st.divider()
-    st.markdown("### 🎯 Demo Checklist")
-    st.checkbox("I don show Revenue ₦165,090")
-    st.checkbox("I don show USSD na worst channel")
-    st.checkbox("I don show how much money dey leak")
-    st.checkbox("I don tell client one action: Fix USSD first")
-    st.markdown("### ❓ If Client Ask:")
-    st.write("**'How much e go cost?'** -> ₦0 to run, Streamlit + GitHub free tier.")
-    st.write("**'E go work for my company?'** -> Yes, just replace your CSV file, dashboard go update.")
-    st.write("**'How fast you fit build for us?'** -> 3 days for full version with your real data.")
+    st.markdown("### 🎯 What FetoAnalytics Does For You")
+    st.write("✅ Track revenue daily")
+    st.write("✅ Find which channel is losing money")
+    st.write("✅ Get one clear action to fix it")
+    st.write("📩 Book a full demo for your company data - Contact OGE FESTUS FESTUS")
 
 elif page == "🧹 1. Data Cleaning Lab":
     st.header("🧹 Data Cleaning Lab")
@@ -253,7 +246,7 @@ elif page == "🧪 8. A/B Testing Lab":
 elif page == "📝 9. Stakeholder Request":
     st.header("📝 Stakeholder Request")
     st.markdown("""
-    **How I handle request: "Festus, I need report by tomorrow"**
+    **How I handle request: "I need report by tomorrow"**
     1. Clarify: Wetin decision you wan make with this report?
     2. Confirm: Which date range? Which channel?
     3. Deliver: One page, one chart, one insight, one action.
@@ -268,11 +261,10 @@ elif page == "🔒 10. Security & Cost":
     - No real user names, no phone numbers, no passwords in dashboard
     - Use user_id like USER_1234, not real name
     - API keys dey for Secrets, never for code
-    **Cost:**
-    - Streamlit Cloud: Free tier
-    - GitHub Actions: Free tier for daily run
-    - CoinGecko API: Free tier
-    - Total cost to run this platform: ₦0 / month. Na why small fintech fit use am.
+    **Cost & Scalability:**
+    - Built on scalable cloud infrastructure
+    - Low running cost, easy to scale for any company size
+    - Pricing depends on your data volume and company needs - Contact for quote.
     """)
 
 st.caption("Built by OGE FESTUS FESTUS | FetoAnalytics | Filter am, find the leak, fix am.")
