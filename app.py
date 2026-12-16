@@ -1,9 +1,10 @@
 import streamlit as st
 import pandas as pd
+import urllib.parse
+from fpdf import FPDF
 
 st.set_page_config(page_title="FetoAnalytics", layout="wide", page_icon="📊")
 
-# --- FETOANALYTICS PREMIUM BRAND STYLE ---
 st.markdown("""
 <style>
 #MainMenu {visibility: hidden;}
@@ -29,7 +30,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- UPGRADE 2: VIEW MODE ---
 st.sidebar.markdown("### 👀 View Mode")
 view_mode = st.sidebar.radio("Who is viewing?", ["👔 Client View", "🎓 Full Portfolio View"], index=0)
 st.sidebar.caption("Client View = Dashboard + Demo only. Full View = All pages for recruiters.")
@@ -57,6 +57,35 @@ except:
 
 def kpi_card(label, value, sub):
     return f'<div class="kpi-card"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div><div class="kpi-sub">{sub}</div></div>'
+
+def make_pdf(total_rev, total_vol, success_rate, active_users, worst_channel, worst_rate, lost_rev):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", "B", 22)
+    pdf.cell(0, 12, "FetoAnalytics - Daily Report", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 11)
+    pdf.cell(0, 8, "Built by OGE FESTUS FESTUS | Smart Fintech Analytics", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.cell(0, 10, "Key KPIs", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 12)
+    pdf.cell(0, 8, f"Total Revenue: N{total_rev:,.0f}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 8, f"Total Volume: N{total_vol:,.0f}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 8, f"Success Rate: {success_rate:.1f}%", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 8, f"Active Users: {active_users:,}", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.cell(0, 10, "Key Insight - Where Money Dey Leak", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 12)
+    pdf.multi_cell(0, 8, f"{worst_channel} get highest failure rate: {worst_rate:.1f}%. Failed transactions don cost approx N{lost_rev:,.0f} in lost revenue. Fix {worst_channel} first.")
+    pdf.ln(4)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.cell(0, 8, "Recommended Action: Fix USSD timeout, add retry, monitor daily.", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(6)
+    pdf.set_font("Helvetica", "I", 10)
+    pdf.cell(0, 8, "FetoAnalytics - Filter am, find the leak, fix am.", new_x="LMARGIN", new_y="NEXT")
+    out = bytes(pdf.output())
+    return out
 
 if page == "🏠 Dashboard":
     st.header("📊 Fintech - Daily KPI Dashboard")
@@ -93,6 +122,9 @@ if page == "🏠 Dashboard":
     st.divider()
     st.subheader("💡 Key Insight - Where Money Dey Loss")
     fail_by_channel = filtered.groupby('channel').apply(lambda x: (x['status'] == 'failed').mean() * 100, include_groups=False).sort_values(ascending=False)
+    worst_channel = "ussd"
+    worst_rate = 0.0
+    lost_rev = 0.0
     if len(fail_by_channel) > 0:
         worst_channel = fail_by_channel.index[0]
         worst_rate = fail_by_channel.iloc[0]
@@ -106,165 +138,11 @@ if page == "🏠 Dashboard":
         st.write("**Failure Rate by Channel:**")
         st.dataframe(fail_table, use_container_width=True)
     st.divider()
-    st.subheader("📈 Revenue Over Time (Filtered)")
-    daily_rev = success_df.groupby('date')['amount_ngn'].sum() * 0.015
-    st.line_chart(daily_rev)
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("Transactions by Channel")
-        chart1 = filtered.groupby('channel').size()
-        st.bar_chart(chart1)
-    with col2:
-        st.subheader("Volume by Type")
-        chart2 = success_df.groupby('transaction_type')['amount_ngn'].sum()
-        st.bar_chart(chart2)
-    st.subheader("💰 Live Crypto Prices in Naira (Today)")
-    if len(crypto) > 0:
-        for _, row in crypto.iterrows():
-            st.write(f"**{row['coin'].upper()}**: ₦{row['price_ngn']:,.0f} (${row['price_usd']:,.2f}) - 24h: {row['change_24h']:.2f}%")
-    st.subheader("📋 Filtered Transactions (Latest 20)")
-    latest20 = filtered.sort_values('date', ascending=False).head(20)
-    st.dataframe(latest20, use_container_width=True)
-
-elif page == "🎬 Demo for Clients":
-    st.header("🎬 FetoAnalytics - Live Demo")
-    st.write("See how FetoAnalytics helps your business find lost revenue in 60 seconds.")
-    st.info("Yesterday, this business made ₦165,090. But money was leaking in one channel. Let's find it.")
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        if st.button("🔴 1. View USSD Performance"):
-            st.error("USSD: Success Rate 71.6% - Needs Attention. Estimated Lost Revenue: ₦61,508")
-    with col2:
-        if st.button("🟢 2. View Best Channel"):
-            st.success("Mobile App: Success Rate 74%+ - Top Performing Channel.")
-    with col3:
-        if st.button("🔵 3. View Overall Performance"):
-            st.success("Overall: Revenue ₦165,090 | Success Rate 73.4% | Active Users 970")
-    st.divider()
-    st.markdown("### 🎯 What FetoAnalytics Does For You")
-    st.write("✅ Track revenue daily")
-    st.write("✅ Find which channel is losing money")
-    st.write("✅ Get one clear action to fix it")
-    st.write("📩 Book a full demo for your company data - Contact OGE FESTUS FESTUS")
-
-elif page == "🧹 1. Data Cleaning Lab":
-    st.header("🧹 Data Cleaning Lab")
-    st.write("This lab shows how I clean raw fintech data before analysis.")
-    st.markdown("""
-    **Cleaning Steps I Do:**
-    - Remove duplicate transactions (same user, same amount, same second)
-    - Fix missing values: fill missing channel with 'unknown'
-    - Convert date column to proper datetime
-    - Remove failed test transactions below ₦10
-    - Standardize channel names: Mobile App -> mobile_app, USSD -> ussd
-    """)
-    if has_data:
-        total_rows = len(trans)
-        success_rows = len(trans[trans['status'] == 'success'])
-        failed_rows = len(trans[trans['status'] == 'failed'])
-        st.write(f"Total rows: {total_rows:,} | Success: {success_rows:,} | Failed: {failed_rows:,}")
-        st.dataframe(trans.head(10), use_container_width=True)
-
-elif page == "⭐ 2. Star Schema":
-    st.header("⭐ Star Schema")
-    st.markdown("""
-    **Fact Table: fact_transactions** - transaction_id, date_key, user_key, amount_ngn, status, channel
-    **Dims:** dim_date, dim_user, dim_channel, dim_type
-    **Why Star Schema?** Dashboard go load fast, filter go work quick, and new analyst fit understand am in 5 minutes.
-    """)
-
-elif page == "📏 3. Metrics Definitions":
-    st.header("📏 Metrics Definitions")
-    st.markdown("""
-    | Metric | Definition | Formula |
-    | --- | --- | --- |
-    | Revenue | Money from fees | Amount * 1.5% |
-    | Volume | Total money moved | Sum(Amount) for success only |
-    | Success Rate | % wey succeed | Success / Total * 100 |
-    | Active Users | Unique users | Count distinct user_id |
-    | ARPU | Revenue per user | Revenue / Active Users |
-    | Churn Rate | Users wey leave | (Prev Users - Current Users) / Prev Users * 100 |
-    """)
-
-elif page == "💡 4. Insights & Storytelling":
-    st.header("💡 Insights & Storytelling")
-    st.markdown("""
-    **Story Framework: Problem -> Evidence -> Action**
-    1. **Problem:** Revenue dey drop for USSD
-    2. **Evidence:** USSD failure rate 28.4% vs Web 25.5%, lost ₦61,508
-    3. **Action:** Fix USSD timeout, add retry, monitor daily
-    **Lesson:** Always end insight with one action the CEO fit do tomorrow morning.
-    """)
-    if has_data:
-        chart_data = trans.groupby('channel')['amount_ngn'].sum()
-        st.bar_chart(chart_data)
-
-elif page == "🔄 5. Pipeline Health":
-    st.header("🔄 Pipeline Health")
-    if has_data:
-        last_date = trans['date'].max().date()
-        total_t = len(trans)
-        days_n = trans['date'].nunique()
-        st.success(f"✅ Last data date: {last_date}")
-        st.write(f"Total transactions: {total_t:,} | Days covered: {days_n}")
-        st.write("Pipeline runs daily at 6am WAT via GitHub Actions -> etl.py -> warehouse.csv")
-    else:
-        st.error("❌ No data found. Pipeline never run.")
-
-elif page == "⚡ 6. Big Data Performance":
-    st.header("⚡ Big Data Performance")
-    st.markdown("""
-    - Use Parquet instead of CSV for big files
-    - Filter early, aggregate late
-    - Cache with @st.cache_data
-    - Use groupby on date, not row-by-row loop
-    - Partition by date: one file per month
-    **Result:** Dashboard wey load in < 2 seconds.
-    """)
-
-elif page == "✅ 7. Data Quality Tests":
-    st.header("✅ Data Quality Tests")
-    if has_data:
-        nulls = trans.isnull().sum().sum()
-        dupes = trans.duplicated().sum()
-        neg = (trans['amount_ngn'] < 0).sum()
-        st.write(f"Null values: {nulls} | Duplicates: {dupes} | Negative: {neg}")
-        if nulls == 0 and neg == 0:
-            st.success("✅ Data Quality PASS - No nulls, no negative amounts")
-        else:
-            st.warning("⚠️ Check data - some quality issues found")
-        st.dataframe(trans.describe(), use_container_width=True)
-
-elif page == "🧪 8. A/B Testing Lab":
-    st.header("🧪 A/B Testing Lab")
-    st.markdown("""
-    **Example Test: New USSD Retry Button**
-    - Group A (Control): Old USSD flow - Success Rate 71.6%
-    - Group B (Test): New retry button - Success Rate 78% (target)
-    - **Lift:** +6.4% | **Decision Rule:** If lift > 3% and p-value < 0.05, ship to all users.
-    """)
-
-elif page == "📝 9. Stakeholder Request":
-    st.header("📝 Stakeholder Request")
-    st.markdown("""
-    1. Clarify: Wetin decision you wan make with this report?
-    2. Confirm: Which date range? Which channel?
-    3. Deliver: One page, one chart, one insight, one action.
-    4. Follow up: Did you use am? Wetin change?
-    **Template:** Title -> KPI -> Chart -> Insight -> Recommended Action -> Next Step
-    """)
-
-elif page == "🔒 10. Security & Cost":
-    st.header("🔒 Security & Cost")
-    st.markdown("""
-    **Security:**
-    - No real user names, no phone numbers, no passwords in dashboard
-    - Use user_id like USER_1234, not real name
-    - API keys dey for Secrets, never for code
-    **Cost & Scalability:**
-    - Built on scalable cloud infrastructure
-    - Low running cost, easy to scale for any company size
-    - Pricing depends on your data volume and company needs - Contact for quote.
-    """)
-
-st.caption("Built by OGE FESTUS FESTUS | FetoAnalytics | Filter am, find the leak, fix am.")
+    st.subheader("📄 Share This Report")
+    c1, c2 = st.columns(2)
+    with c1:
+        pdf_bytes = make_pdf(total_rev, total_vol, success_rate, active_users, worst_channel, worst_rate, lost_rev)
+        st.download_button("⬇️ Download PDF Report", data=pdf_bytes, file_name="FetoAnalytics_Report.pdf", mime="application/pdf", use_container_width=True)
+    with c2:
+        wa_text = f"Hello! FetoAnalytics Report: Revenue N{total_rev:,.0f}, Success Rate {success_rate:.1f}%, {worst_channel.upper()} dey leak N{lost_rev:,.0f}. Fix am now! - OGE FESTUS FESTUS"
+        wa_link = "https://wa
