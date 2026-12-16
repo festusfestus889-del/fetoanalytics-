@@ -1,3 +1,4 @@
-pandas
 streamlit
-pyyaml
+pandas
+requests
+fpdf2
