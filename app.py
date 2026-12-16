@@ -3,18 +3,35 @@ import pandas as pd
 
 st.set_page_config(page_title="FetoAnalytics", layout="wide", page_icon="📊")
 
-# --- PREMIUM BLACK CARD STYLE ---
+# --- FETOANALYTICS PREMIUM BRAND STYLE ---
 st.markdown("""
 <style>
-.kpi-card { background:#0F172A; border-radius:16px; padding:18px; color:white; margin-bottom:12px; }
+/* Hide Streamlit default menu */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+/* Premium Header */
+.hero { background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #0EA5E9 100%); border-radius: 20px; padding: 28px 24px; color: white; margin-bottom: 18px; }
+.hero h1 { font-size: 38px; margin: 0; letter-spacing: -1px; }
+.hero h1 span { color: #38BDF8; }
+.hero p { color: #CBD5E1; font-size: 15px; margin: 6px 0 0 0; }
+.hero-badge { background: #22C55E; color: white; font-size: 12px; padding: 5px 10px; border-radius: 20px; font-weight: 700; }
+.kpi-card { background:#0F172A; border-radius:16px; padding:18px; color:white; margin-bottom:12px; border: 1px solid #1E293B; }
 .kpi-label { color:#94A3B8; font-size:14px; }
 .kpi-value { color:white; font-size:28px; font-weight:800; }
 .kpi-sub { color:#34D399; font-size:12px; }
+.section { background: white; border-radius: 16px; padding: 18px; border: 1px solid #E2E8F0; margin-bottom: 14px; }
+.stButton>button { border-radius: 12px; font-weight: 700; height: 48px; }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("FetoAnalytics")
-st.caption("Built by OGE FESTUS FESTUS | Smart Fintech Analytics")
+# --- HERO HEADER ---
+st.markdown("""
+<div class="hero">
+  <span class="hero-badge">● LIVE • NIGERIA</span>
+  <h1>Feto<span>Analytics</span></h1>
+  <p>Smart Fintech Analytics • Built by OGE FESTUS FESTUS • Find the leak. Fix it. Grow revenue.</p>
+</div>
+""", unsafe_allow_html=True)
 
 page = st.sidebar.selectbox("Go to:", [
     "🏠 Dashboard",
@@ -30,6 +47,9 @@ page = st.sidebar.selectbox("Go to:", [
     "📝 9. Stakeholder Request",
     "🔒 10. Security & Cost"
 ])
+st.sidebar.markdown("---")
+st.sidebar.markdown("**FetoAnalytics**")
+st.sidebar.caption("Built by OGE FESTUS FESTUS")
 
 # ---------- LOAD DATA ----------
 try:
@@ -70,7 +90,6 @@ if page == "🏠 Dashboard":
     success_rate = (len(success_df) / len(filtered) * 100) if len(filtered) > 0 else 0
     active_users = filtered['user_id'].nunique()
 
-    # --- BLACK CARDS 2x2 ---
     r1c1, r1c2 = st.columns(2)
     with r1c1:
         st.markdown(kpi_card("Total Revenue", f"₦{total_rev:,.0f}", f"Filtered • {len(filtered):,} transactions"), unsafe_allow_html=True)
@@ -84,7 +103,6 @@ if page == "🏠 Dashboard":
 
     st.caption(f"Showing {len(filtered):,} transactions from {start_date} to {end_date}")
     st.divider()
-
     st.subheader("💡 Key Insight - Where Money Dey Loss")
     fail_by_channel = filtered.groupby('channel').apply(lambda x: (x['status'] == 'failed').mean() * 100, include_groups=False).sort_values(ascending=False)
     if len(fail_by_channel) > 0:
@@ -148,23 +166,14 @@ elif page == "🧹 1. Data Cleaning Lab":
     - Standardize channel names: Mobile App -> mobile_app, USSD -> ussd
     """)
     if has_data:
-        st.write("**Raw vs Cleaned:**")
-        st.write(f"Total rows in file: {len(trans):,}")
-        st.write(f"Success rows: {len(trans[trans['status']=='success']):,}")
-        st.write(f"Failed rows: {len(trans[trans['status']=='failed']):,}")
+        st.write(f"Total rows: {len(trans):,} | Success: {len(trans[trans['status']=='success']):,} | Failed: {len(trans[trans['status']=='failed']):,}")
         st.dataframe(trans.head(10), use_container_width=True)
 
 elif page == "⭐ 2. Star Schema":
     st.header("⭐ Star Schema")
-    st.write("How I model data for fast dashboards.")
     st.markdown("""
-    **Fact Table: `fact_transactions`**
-    - transaction_id, date_key, user_key, amount_ngn, status, channel
-    **Dimension Tables:**
-    - `dim_date`: date, day, month, year, weekday
-    - `dim_user`: user_id, signup_date, segment
-    - `dim_channel`: channel, cost_per_transaction
-    - `dim_type`: transaction_type, fee %
+    **Fact Table: `fact_transactions`** - transaction_id, date_key, user_key, amount_ngn, status, channel
+    **Dims:** dim_date, dim_user, dim_channel, dim_type
     **Why Star Schema?** Dashboard go load fast, filter go work quick, and new analyst fit understand am in 5 minutes.
     """)
 
@@ -183,7 +192,6 @@ elif page == "📏 3. Metrics Definitions":
 
 elif page == "💡 4. Insights & Storytelling":
     st.header("💡 Insights & Storytelling")
-    st.write("Data without story na just numbers. Here na how I tell story:")
     st.markdown("""
     **Story Framework: Problem -> Evidence -> Action**
     1. **Problem:** Revenue dey drop for USSD
@@ -192,79 +200,4 @@ elif page == "💡 4. Insights & Storytelling":
     **Lesson:** Always end insight with one action the CEO fit do tomorrow morning.
     """)
     if has_data:
-        st.bar_chart(trans.groupby('channel')['amount_ngn'].sum())
-
-elif page == "🔄 5. Pipeline Health":
-    st.header("🔄 Pipeline Health")
-    st.write("This page monitors if daily pipeline dey run well.")
-    if has_data:
-        st.success(f"✅ Last data date: {trans['date'].max().date()}")
-        st.write(f"Total transactions: {len(trans):,}")
-        st.write(f"Days covered: {trans['date'].nunique()}")
-        st.write("Pipeline runs daily at 6am WAT via GitHub Actions -> etl.py -> warehouse.csv")
-    else:
-        st.error("❌ No data found. Pipeline never run.")
-
-elif page == "⚡ 6. Big Data Performance":
-    st.header("⚡ Big Data Performance")
-    st.markdown("""
-    **How I make dashboard fast even with 1M+ rows:**
-    - Use Parquet instead of CSV for big files
-    - Filter early, aggregate late
-    - Cache with `@st.cache_data`
-    - Use groupby on date, not row-by-row loop
-    - Partition by date: one file per month
-    **Result:** Dashboard wey load in < 2 seconds.
-    """)
-
-elif page == "✅ 7. Data Quality Tests":
-    st.header("✅ Data Quality Tests")
-    if has_data:
-        nulls = trans.isnull().sum().sum()
-        dupes = trans.duplicated().sum()
-        neg = (trans['amount_ngn'] < 0).sum()
-        st.write(f"Null values: {nulls}")
-        st.write(f"Duplicate rows: {dupes}")
-        st.write(f"Negative amounts: {neg}")
-        if nulls == 0 and neg == 0:
-            st.success("✅ Data Quality PASS - No nulls, no negative amounts")
-        else:
-            st.warning("⚠️ Check data - some quality issues found")
-        st.dataframe(trans.describe(), use_container_width=True)
-
-elif page == "🧪 8. A/B Testing Lab":
-    st.header("🧪 A/B Testing Lab")
-    st.markdown("""
-    **Example Test: New USSD Retry Button**
-    - Group A (Control): Old USSD flow - Success Rate 71.6%
-    - Group B (Test): New retry button - Success Rate 78% (target)
-    - **Lift:** +6.4%
-    - **Decision Rule:** If lift > 3% and p-value < 0.05, ship to all users.
-    - **Lesson:** Never ship feature without test. Data go tell you if e work.
-    """)
-
-elif page == "📝 9. Stakeholder Request":
-    st.header("📝 Stakeholder Request")
-    st.markdown("""
-    **How I handle request: "I need report by tomorrow"**
-    1. Clarify: Wetin decision you wan make with this report?
-    2. Confirm: Which date range? Which channel?
-    3. Deliver: One page, one chart, one insight, one action.
-    4. Follow up: Did you use am? Wetin change?
-    **Template I Use:** Title -> KPI -> Chart -> Insight -> Recommended Action -> Next Step
-    """)
-
-elif page == "🔒 10. Security & Cost":
-    st.header("🔒 Security & Cost")
-    st.markdown("""
-    **Security:**
-    - No real user names, no phone numbers, no passwords in dashboard
-    - Use user_id like USER_1234, not real name
-    - API keys dey for Secrets, never for code
-    **Cost & Scalability:**
-    - Built on scalable cloud infrastructure
-    - Low running cost, easy to scale for any company size
-    - Pricing depends on your data volume and company needs - Contact for quote.
-    """)
-
-st.caption("Built by OGE FESTUS FESTUS | FetoAnalytics | Filter am, find the leak, fix am.")
+        st.bar_chart(trans.groupby('channel')
