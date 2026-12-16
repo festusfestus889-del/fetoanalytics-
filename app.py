@@ -29,20 +29,18 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-page = st.sidebar.selectbox("Go to:", [
-    "🏠 Dashboard",
-    "🎬 Demo for Clients",
-    "🧹 1. Data Cleaning Lab",
-    "⭐ 2. Star Schema",
-    "📏 3. Metrics Definitions",
-    "💡 4. Insights & Storytelling",
-    "🔄 5. Pipeline Health",
-    "⚡ 6. Big Data Performance",
-    "✅ 7. Data Quality Tests",
-    "🧪 8. A/B Testing Lab",
-    "📝 9. Stakeholder Request",
-    "🔒 10. Security & Cost"
-])
+# --- UPGRADE 2: VIEW MODE ---
+st.sidebar.markdown("### 👀 View Mode")
+view_mode = st.sidebar.radio("Who is viewing?", ["👔 Client View", "🎓 Full Portfolio View"], index=0)
+st.sidebar.caption("Client View = Dashboard + Demo only. Full View = All pages for recruiters.")
+st.sidebar.markdown("---")
+
+if view_mode == "👔 Client View":
+    page_options = ["🏠 Dashboard", "🎬 Demo for Clients"]
+else:
+    page_options = ["🏠 Dashboard", "🎬 Demo for Clients", "🧹 1. Data Cleaning Lab", "⭐ 2. Star Schema", "📏 3. Metrics Definitions", "💡 4. Insights & Storytelling", "🔄 5. Pipeline Health", "⚡ 6. Big Data Performance", "✅ 7. Data Quality Tests", "🧪 8. A/B Testing Lab", "📝 9. Stakeholder Request", "🔒 10. Security & Cost"]
+
+page = st.sidebar.selectbox("Go to:", page_options)
 st.sidebar.markdown("---")
 st.sidebar.markdown("**FetoAnalytics**")
 st.sidebar.caption("Built by OGE FESTUS FESTUS")
