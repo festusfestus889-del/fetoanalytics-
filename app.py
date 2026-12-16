@@ -8,6 +8,7 @@ st.caption("Built by Oge Glory Festus")
 
 page = st.sidebar.selectbox("Go to:", [
     "🏠 Dashboard",
+    "🎬 Demo for Clients",
     "🧹 1. Data Cleaning Lab",
     "⭐ 2. Star Schema",
     "📏 3. Metrics Definitions",
@@ -94,6 +95,34 @@ if page == "🏠 Dashboard":
     st.subheader("📋 Filtered Transactions (Latest 20)")
     st.dataframe(filtered.sort_values('date', ascending=False).head(20), use_container_width=True)
 
+elif page == "🎬 Demo for Clients":
+    st.header("🎬 Demo for Clients - 60 Second Story")
+    st.write("Use this page when you dey demo for CEO / Client. No need to dey click filter manually.")
+    st.info("'Good morning Sir. This na your fintech data. Yesterday you make ₦165,090. But if we look well, money dey leak for USSD. Make I show you in 10 seconds.'")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        if st.button("🔴 1. Show USSD Problem"):
+            st.error("USSD Only: Success Rate 71.6% - Worst Channel. Lost ₦61,508")
+            st.write("Tell client: 'Na here money dey leak. USSD dey fail pass.'")
+    with col2:
+        if st.button("🟢 2. Show Best Channel"):
+            st.success("Mobile App: Success Rate 74%+ - Best Channel. Customers dey happy here.")
+            st.write("Tell client: 'If all channels be like Mobile App, you for make extra ₦20k daily.'")
+    with col3:
+        if st.button("🔵 3. Show All Channels"):
+            st.success("All Channels: Revenue ₦165,090 | Success 73.4% | Users 970")
+            st.write("Tell client: 'Now make we fix USSD to reach Mobile App level.'")
+    st.divider()
+    st.markdown("### 🎯 Demo Checklist")
+    st.checkbox("I don show Revenue ₦165,090")
+    st.checkbox("I don show USSD na worst channel")
+    st.checkbox("I don show how much money dey leak")
+    st.checkbox("I don tell client one action: Fix USSD first")
+    st.markdown("### ❓ If Client Ask:")
+    st.write("**'How much e go cost?'** -> ₦0 to run, Streamlit + GitHub free tier.")
+    st.write("**'E go work for my company?'** -> Yes, just replace your CSV file, dashboard go update.")
+    st.write("**'How fast you fit build for us?'** -> 3 days for full version with your real data.")
+
 elif page == "🧹 1. Data Cleaning Lab":
     st.header("🧹 Data Cleaning Lab")
     st.write("This lab shows how I clean raw fintech data before analysis.")
@@ -118,13 +147,11 @@ elif page == "⭐ 2. Star Schema":
     st.markdown("""
     **Fact Table: `fact_transactions`**
     - transaction_id, date_key, user_key, amount_ngn, status, channel
-
     **Dimension Tables:**
     - `dim_date`: date, day, month, year, weekday
     - `dim_user`: user_id, signup_date, segment
     - `dim_channel`: channel, cost_per_transaction
     - `dim_type`: transaction_type, fee %
-
     **Why Star Schema?** Dashboard go load fast, filter go work quick, and new analyst fit understand am in 5 minutes.
     """)
 
@@ -221,7 +248,6 @@ elif page == "🔒 10. Security & Cost":
     - No real user names, no phone numbers, no passwords in dashboard
     - Use user_id like USER_1234, not real name
     - API keys dey for Secrets, never for code
-
     **Cost:**
     - Streamlit Cloud: Free tier
     - GitHub Actions: Free tier for daily run
