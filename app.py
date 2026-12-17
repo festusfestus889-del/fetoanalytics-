@@ -32,7 +32,7 @@ st.markdown("""
 
 st.sidebar.markdown("### 👀 View Mode")
 view_mode = st.sidebar.radio("Who is viewing?", ["👔 Client View", "🎓 Full Portfolio View"], index=0)
-st.sidebar.caption("Client View = Dashboard + Demo only. Full View = All pages for recruiters.")
+st.sidebar.caption("Client View = Dashboard + Demo only.")
 st.sidebar.markdown("---")
 
 if view_mode == "👔 Client View":
@@ -58,91 +58,13 @@ except:
 def kpi_card(label, value, sub):
     return f'<div class="kpi-card"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div><div class="kpi-sub">{sub}</div></div>'
 
-def make_pdf(total_rev, total_vol, success_rate, active_users, worst_channel, worst_rate, lost_rev):
+def make_pdf(rev, vol, rate, users, worst, wrate, lost):
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 22)
-    pdf.cell(0, 12, "FetoAnalytics - Daily Report", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 12, "FetoAnalytics Report", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 11)
-    pdf.cell(0, 8, "Built by OGE FESTUS FESTUS | Smart Fintech Analytics", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 8, "Built by OGE FESTUS FESTUS", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
-    pdf.set_font("Helvetica", "B", 14)
-    pdf.cell(0, 10, "Key KPIs", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 12)
-    pdf.cell(0, 8, f"Total Revenue: N{total_rev:,.0f}", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 8, f"Total Volume: N{total_vol:,.0f}", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 8, f"Success Rate: {success_rate:.1f}%", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 8, f"Active Users: {active_users:,}", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(4)
-    pdf.set_font("Helvetica", "B", 14)
-    pdf.cell(0, 10, "Key Insight - Where Money Dey Leak", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 12)
-    pdf.multi_cell(0, 8, f"{worst_channel} get highest failure rate: {worst_rate:.1f}%. Failed transactions don cost approx N{lost_rev:,.0f} in lost revenue. Fix {worst_channel} first.")
-    pdf.ln(4)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.cell(0, 8, "Recommended Action: Fix USSD timeout, add retry, monitor daily.", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(6)
-    pdf.set_font("Helvetica", "I", 10)
-    pdf.cell(0, 8, "FetoAnalytics - Filter am, find the leak, fix am.", new_x="LMARGIN", new_y="NEXT")
-    out = bytes(pdf.output())
-    return out
-
-if page == "🏠 Dashboard":
-    st.header("📊 Fintech - Daily KPI Dashboard")
-    st.caption("Auto-refreshes daily at 6am WAT | Data: CoinGecko + Fintech Transactions")
-    if not has_data:
-        st.warning("No data yet. Run: python etl.py")
-        st.stop()
-    st.sidebar.header("🔍 Filter Dashboard")
-    min_date = trans['date'].min().date()
-    max_date = trans['date'].max().date()
-    start_date, end_date = st.sidebar.date_input("Select Date Range", value=(min_date, max_date), min_value=min_date, max_value=max_date)
-    all_channels = sorted(trans['channel'].unique().tolist())
-    selected_channels = st.sidebar.multiselect("Channel", options=all_channels, default=all_channels)
-    all_types = sorted(trans['transaction_type'].unique().tolist())
-    selected_types = st.sidebar.multiselect("Transaction Type", options=all_types, default=all_types)
-    mask = ((trans['date'].dt.date >= start_date) & (trans['date'].dt.date <= end_date) & (trans['channel'].isin(selected_channels)) & (trans['transaction_type'].isin(selected_types)))
-    filtered = trans[mask].copy()
-    success_df = filtered[filtered['status'] == 'success']
-    total_rev = (success_df['amount_ngn'] * 0.015).sum()
-    total_vol = success_df['amount_ngn'].sum()
-    success_rate = (len(success_df) / len(filtered) * 100) if len(filtered) > 0 else 0
-    active_users = filtered['user_id'].nunique()
-    r1c1, r1c2 = st.columns(2)
-    with r1c1:
-        st.markdown(kpi_card("Total Revenue", f"₦{total_rev:,.0f}", f"Filtered • {len(filtered):,} transactions"), unsafe_allow_html=True)
-    with r1c2:
-        st.markdown(kpi_card("Total Volume", f"₦{total_vol:,.0f}", f"{start_date} to {end_date}"), unsafe_allow_html=True)
-    r2c1, r2c2 = st.columns(2)
-    with r2c1:
-        st.markdown(kpi_card("Active Users", f"{active_users:,}", f"Success Rate {success_rate:.1f}%"), unsafe_allow_html=True)
-    with r2c2:
-        st.markdown(kpi_card("Churn Today", "0.0%", "Stable • No churn detected"), unsafe_allow_html=True)
-    st.caption(f"Showing {len(filtered):,} transactions from {start_date} to {end_date}")
-    st.divider()
-    st.subheader("💡 Key Insight - Where Money Dey Loss")
-    fail_by_channel = filtered.groupby('channel').apply(lambda x: (x['status'] == 'failed').mean() * 100, include_groups=False).sort_values(ascending=False)
-    worst_channel = "ussd"
-    worst_rate = 0.0
-    lost_rev = 0.0
-    if len(fail_by_channel) > 0:
-        worst_channel = fail_by_channel.index[0]
-        worst_rate = fail_by_channel.iloc[0]
-        best_channel = fail_by_channel.index[-1]
-        best_rate = fail_by_channel.iloc[-1]
-        failed_df = filtered[filtered['status'] == 'failed']
-        lost_rev = (failed_df['amount_ngn'] * 0.015).sum()
-        st.error(f"⚠️ **{worst_channel.upper()}** get highest failure rate: **{worst_rate:.1f}%** vs {best_channel.upper()} wey be **{best_rate:.1f}%**. Failed transactions don cost approx **₦{lost_rev:,.0f}** in lost revenue. Fix {worst_channel} first — na there money dey leak.")
-        fail_table = fail_by_channel.reset_index()
-        fail_table.columns = ["Channel", "Failure Rate %"]
-        st.write("**Failure Rate by Channel:**")
-        st.dataframe(fail_table, use_container_width=True)
-    st.divider()
-    st.subheader("📄 Share This Report")
-    c1, c2 = st.columns(2)
-    with c1:
-        pdf_bytes = make_pdf(total_rev, total_vol, success_rate, active_users, worst_channel, worst_rate, lost_rev)
-        st.download_button("⬇️ Download PDF Report", data=pdf_bytes, file_name="FetoAnalytics_Report.pdf", mime="application/pdf", use_container_width=True)
-    with c2:
-        wa_text = f"Hello! FetoAnalytics Report: Revenue N{total_rev:,.0f}, Success Rate {success_rate:.1f}%, {worst_channel.upper()} dey leak N{lost_rev:,.0f}. Fix am now! - OGE FESTUS FESTUS"
-        wa_link = "https://wa
+    pdf.cell(0, 8, f"Revenue: N{rev:,.0f}", new_x="LMARGIN", new_y
