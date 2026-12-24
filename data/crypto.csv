@@ -1,4 +1,2 @@
 date,coin,price_ngn,price_usd,change_24h,source
-2026-12-23,bitcoin,66013552.0,47186.0,4.223968538472105,CoinGecko
-2026-12-23,ethereum,2123892.0,1518.14,3.3277911206901925,CoinGecko
-2026-12-23,tether,1397.83,0.999154,-0.0025097142193581403,CoinGecko
+2026-12-24,status,,,,CoinGecko
